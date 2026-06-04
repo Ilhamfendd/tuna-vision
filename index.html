@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TunaVision AI — Deteksi Ukuran Ikan Tuna Otomatis</title>
+  <meta name="description" content="Sistem deteksi dan pengukuran ukuran ikan tuna secara otomatis menggunakan kecerdasan buatan YOLOv8 dan pengolahan citra digital." />
+  <meta name="keywords" content="deteksi ikan tuna, pengolahan citra, YOLOv8, deep learning, computer vision" />
+  
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!-- ─── BACKGROUND PARTICLES ─────────────────────────────── -->
+  <div class="bg-particles" aria-hidden="true">
+    <div class="particle"></div><div class="particle"></div>
+    <div class="particle"></div><div class="particle"></div>
+    <div class="particle"></div><div class="particle"></div>
+  </div>
+
+  <!-- ─── HEADER ───────────────────────────────────────────── -->
+  <header class="site-header" role="banner">
+    <div class="header-inner container">
+      <div class="logo-group">
+        <div class="logo-icon" aria-hidden="true">
+          <svg class="logo-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2 12c4.5-5 12-5 16-2 2-1 3.5-3 4-4-.5 3.5-2 6-4.5 7 2.5 1 4 3.5 4.5 7-.5-1-2-3-4-4-4 3-11.5 3-16-2z" />
+            <circle cx="14" cy="10" r="1.5" fill="currentColor" />
+          </svg>
+        </div>
+        <div class="logo-text">
+          <span class="logo-title">TunaVision<span class="logo-ai"> AI</span></span>
+          <span class="logo-sub">Pengolahan Citra Digital</span>
+        </div>
+      </div>
+
+      <div class="header-status">
+        <div class="status-dot" id="apiStatusDot" aria-live="polite"></div>
+        <span class="status-label" id="apiStatusLabel">Menghubungkan...</span>
+      </div>
+
+      <nav class="header-nav" aria-label="Navigasi utama">
+        <a href="#upload"    class="nav-link">Deteksi</a>
+        <a href="#stats"     class="nav-link">Statistik</a>
+        <a href="#history"   class="nav-link">Riwayat</a>
+        <a href="#about"     class="nav-link">Tentang</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="site-main">
+    <div class="container">
+
+      <!-- ─── HERO ─────────────────────────────────────────── -->
+      <section class="hero-section" aria-labelledby="heroHeading">
+        <div class="hero-badge">
+          <span class="badge-dot"></span>
+          YOLOv8 + OpenCV — Computer Vision
+        </div>
+        <h1 id="heroHeading" class="hero-title">
+          Deteksi Ukuran Ikan Tuna<br/>
+          <span class="gradient-text">Otomatis & Akurat</span>
+        </h1>
+        <p class="hero-desc">
+          Upload foto ikan tuna, dan sistem AI kami akan mendeteksi,
+          mengukur panjang dan memperkirakan berat secara otomatis
+          menggunakan teknologi <em>deep learning</em> YOLOv8.
+        </p>
+        <div class="hero-chips" role="list">
+          <span class="chip" role="listitem">
+            <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><circle cx="12" cy="12" r="6"></circle><circle cx="12" cy="12" r="2"></circle></svg>
+            YOLOv8 Detection
+          </span>
+          <span class="chip" role="listitem">
+            <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.3 8.7a4.95 4.95 0 0 1 0 7l-5.6 5.6a4.95 4.95 0 0 1-7 0L3 15.6a4.95 4.95 0 0 1 0-7L8.7 3a4.95 4.95 0 0 1 7 0L21.3 8.7z"></path><path d="m16 8-3 3"></path><path d="m13 5-3 3"></path><path d="m10 8-3 3"></path><path d="m7 11-3 3"></path></svg>
+            Estimasi Panjang
+          </span>
+          <span class="chip" role="listitem">
+            <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"></path><path d="M12 6v14"></path><path d="M12 20H4"></path><path d="M12 20h8"></path><path d="M7 6v6a5 5 0 0 0 10 0V6"></path></svg>
+            Estimasi Berat
+          </span>
+          <span class="chip" role="listitem">
+            <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
+            Klasifikasi Ukuran
+          </span>
+        </div>
+      </section>
+
+      <!-- ─── UPLOAD + RESULT GRID ─────────────────────────── -->
+      <section id="upload" class="detect-grid" aria-label="Area Deteksi">
+
+        <!-- LEFT: Upload Panel -->
+        <div class="panel upload-panel">
+          <div class="panel-header">
+            <h2 class="panel-title">
+              <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+              Upload Gambar
+            </h2>
+          </div>
+
+          <div class="drop-zone" id="dropZone"
+               role="button" tabindex="0"
+               aria-label="Area drop gambar. Klik atau seret gambar ke sini."
+               aria-describedby="dropHint">
+            <div class="drop-content" id="dropContent">
+              <div class="drop-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="width:3rem; height:3rem; stroke:var(--text-secondary);"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
+              </div>
+              <p class="drop-title">Seret &amp; lepas gambar di sini</p>
+              <p class="drop-sub" id="dropHint">atau klik untuk memilih file</p>
+              <span class="drop-formats">JPG · PNG · JPEG · BMP · WEBP · maks. 20MB</span>
+            </div>
+            <div class="drop-preview" id="dropPreview" hidden>
+              <img id="previewImg" src="" alt="Preview gambar yang dipilih" />
+              <div class="preview-overlay">
+                <button class="preview-change" id="changeImgBtn" type="button">Ganti Gambar</button>
+              </div>
+            </div>
+          </div>
+          <input type="file" id="fileInput" accept=".jpg,.jpeg,.png,.bmp,.webp" hidden aria-label="Pilih gambar ikan tuna" />
+
+          <!-- File info -->
+          <div class="file-info" id="fileInfo" hidden>
+            <div class="file-info-row">
+              <span class="file-info-label">Nama file</span>
+              <span class="file-info-value" id="fileName">—</span>
+            </div>
+            <div class="file-info-row">
+              <span class="file-info-label">Ukuran</span>
+              <span class="file-info-value" id="fileSize">—</span>
+            </div>
+            <div class="file-info-row">
+              <span class="file-info-label">Dimensi</span>
+              <span class="file-info-value" id="fileDimensions">—</span>
+            </div>
+          </div>
+
+          <!-- Detect Button -->
+          <button class="btn-detect" id="detectBtn" type="button" disabled aria-label="Mulai analisis gambar">
+            <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="width:1.2rem; height:1.2rem; margin-right:0.4rem; stroke:currentColor;"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line><path d="M8 11h6"></path><path d="M11 8v6"></path></svg>
+            <span class="btn-detect-label">Analisis Gambar</span>
+          </button>
+
+          <!-- Mode indicator -->
+          <div class="mode-indicator" id="modeIndicator">
+            <span class="mode-dot" id="modeDot"></span>
+            <span id="modeLabel">Memeriksa API...</span>
+          </div>
+        </div>
+
+        <!-- RIGHT: Result Panel -->
+        <div class="panel result-panel" id="resultPanel">
+
+          <!-- Placeholder state -->
+          <div class="result-placeholder" id="resultPlaceholder">
+            <div class="placeholder-fish" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M2 12c4.5-5 12-5 16-2 2-1 3.5-3 4-4-.5 3.5-2 6-4.5 7 2.5 1 4 3.5 4.5 7-.5-1-2-3-4-4-4 3-11.5 3-16-2z" />
+                <circle cx="14" cy="10" r="1.5" fill="currentColor" />
+              </svg>
+            </div>
+            <p class="placeholder-title">Siap untuk deteksi</p>
+            <p class="placeholder-sub">Upload gambar ikan tuna dan klik "Analisis Gambar"</p>
+          </div>
+
+          <!-- Loading state -->
+          <div class="result-loading" id="resultLoading" hidden aria-live="assertive" aria-busy="true">
+            <div class="loader-ring" aria-hidden="true">
+              <div></div><div></div><div></div><div></div>
+            </div>
+            <p class="loading-title">Menganalisis gambar...</p>
+            <p class="loading-sub" id="loadingStep">Menginisialisasi model YOLOv8</p>
+          </div>
+
+          <!-- Result state -->
+          <div class="result-content" id="resultContent" hidden>
+
+            <!-- Annotated image -->
+            <div class="result-image-wrap">
+              <img id="resultImg" src="" alt="Gambar dengan overlay deteksi bounding box ikan tuna" class="result-img" />
+              <div class="result-image-badge" id="detBadge">
+                <span id="detBadgeCount">0</span> Deteksi
+              </div>
+              <div class="result-time-badge" id="timeBadge">—</div>
+            </div>
+
+            <!-- Summary cards -->
+            <div class="metric-grid" role="list" aria-label="Hasil pengukuran">
+              <div class="metric-card" role="listitem">
+                <div class="metric-icon" aria-hidden="true">
+                  <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.3 8.7a4.95 4.95 0 0 1 0 7l-5.6 5.6a4.95 4.95 0 0 1-7 0L3 15.6a4.95 4.95 0 0 1 0-7L8.7 3a4.95 4.95 0 0 1 7 0L21.3 8.7z"></path><path d="m16 8-3 3"></path><path d="m13 5-3 3"></path><path d="m10 8-3 3"></path><path d="m7 11-3 3"></path></svg>
+                </div>
+                <div class="metric-value" id="metricLength">—</div>
+                <div class="metric-label">Panjang</div>
+              </div>
+              <div class="metric-card" role="listitem">
+                <div class="metric-icon" aria-hidden="true">
+                  <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"></path><path d="M12 6v14"></path><path d="M12 20H4"></path><path d="M12 20h8"></path><path d="M7 6v6a5 5 0 0 0 10 0V6"></path></svg>
+                </div>
+                <div class="metric-value" id="metricWeight">—</div>
+                <div class="metric-label">Estimasi Berat</div>
+              </div>
+              <div class="metric-card" role="listitem">
+                <div class="metric-icon" aria-hidden="true">
+                  <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><circle cx="12" cy="12" r="6"></circle><circle cx="12" cy="12" r="2"></circle></svg>
+                </div>
+                <div class="metric-value" id="metricConf">—</div>
+                <div class="metric-label">Confidence</div>
+              </div>
+              <div class="metric-card highlight" role="listitem">
+                <div class="metric-icon" aria-hidden="true">
+                  <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
+                </div>
+                <div class="metric-value" id="metricSize">—</div>
+                <div class="metric-label">Kategori Ukuran</div>
+              </div>
+            </div>
+
+            <!-- Detail info -->
+            <div class="detail-cards">
+              <div class="detail-card">
+                <div class="detail-header">
+                  <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:1rem; height:1rem; stroke:var(--text-secondary);"><path d="m12 2 7 7-9 9-7-7 9-9Z"></path><path d="M16.5 7.5h.01"></path></svg>
+                  <span class="detail-title">Informasi Detail</span>
+                </div>
+                <div class="detail-body">
+                  <div class="detail-row">
+                    <span class="detail-key">Rentang ukuran</span>
+                    <span class="detail-val" id="detailRange">—</span>
+                  </div>
+                  <div class="detail-row">
+                    <span class="detail-key">Nilai pasar</span>
+                    <span class="detail-val" id="detailMarket">—</span>
+                  </div>
+                  <div class="detail-row">
+                    <span class="detail-key">Kondisi ikan</span>
+                    <span class="detail-val" id="detailCondition">—</span>
+                  </div>
+                  <div class="detail-row">
+                    <span class="detail-key">Mode deteksi</span>
+                    <span class="detail-val" id="detailMode">—</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="detail-card recommendation-card">
+                <div class="detail-header">
+                  <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:1rem; height:1rem; stroke:var(--text-secondary);"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A5.5 5.5 0 0 0 12.5 2.5a5.5 5.5 0 0 0-5.5 5.5c0 1.3.5 2.6 1.5 3.5.8.8 1.3 1.5 1.5 2.5"></path><path d="M9 18h6"></path><path d="M10 22h4"></path></svg>
+                  <span class="detail-title">Rekomendasi</span>
+                </div>
+                <p class="recommendation-text" id="detailRecommendation">—</p>
+              </div>
+            </div>
+
+            <!-- Action buttons -->
+            <div class="result-actions">
+              <button class="btn-action btn-save" id="saveBtn" type="button">
+                <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:1em; height:1em; margin-right:0.4rem; stroke:currentColor;"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg>Simpan ke Riwayat
+              </button>
+              <button class="btn-action btn-download" id="downloadBtn" type="button">
+                <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:1em; height:1em; margin-right:0.4rem; stroke:currentColor;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>Download Gambar
+              </button>
+              <button class="btn-action btn-reset" id="resetBtn" type="button">
+                <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:1em; height:1em; margin-right:0.4rem; stroke:currentColor;"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"></path></svg>Deteksi Baru
+              </button>
+            </div>
+          </div>
+
+          <!-- Error state -->
+          <div class="result-error" id="resultError" hidden role="alert">
+            <div class="error-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="width:3rem; height:3rem; stroke:var(--c-error);"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+            </div>
+            <p class="error-title">Terjadi Kesalahan</p>
+            <p class="error-msg" id="errorMsg">—</p>
+            <button class="btn-action btn-reset" id="errorResetBtn" type="button">
+              <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:1em; height:1em; margin-right:0.4rem; stroke:currentColor;"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"></path></svg>Coba Lagi
+            </button>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- ─── STATISTIK ─────────────────────────────────────── -->
+      <section id="stats" class="stats-section" aria-labelledby="statsHeading">
+        <h2 id="statsHeading" class="section-title">
+          <span class="section-icon" aria-hidden="true">
+            <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:1.3rem; height:1.3rem; stroke:currentColor;"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
+          </span>
+          Statistik Sesi
+        </h2>
+        <div class="stats-grid" role="list">
+          <div class="stat-card" role="listitem">
+            <div class="stat-number" id="statTotal">0</div>
+            <div class="stat-label">Total Deteksi</div>
+          </div>
+          <div class="stat-card" role="listitem">
+            <div class="stat-number" id="statAvgLength">—</div>
+            <div class="stat-label">Rata-rata Panjang</div>
+          </div>
+          <div class="stat-card" role="listitem">
+            <div class="stat-number" id="statAvgConf">—</div>
+            <div class="stat-label">Rata-rata Confidence</div>
+          </div>
+          <div class="stat-card" role="listitem">
+            <div class="stat-number" id="statAvgWeight">—</div>
+            <div class="stat-label">Rata-rata Berat</div>
+          </div>
+        </div>
+
+        <!-- Size distribution chart (simple bars) -->
+        <div class="dist-chart" id="distChart" aria-label="Distribusi kategori ukuran ikan">
+          <h3 class="dist-title">Distribusi Ukuran</h3>
+          <div class="dist-bars" id="distBars">
+            <div class="dist-empty">Belum ada data deteksi</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ─── RIWAYAT ───────────────────────────────────────── -->
+      <section id="history" class="history-section" aria-labelledby="historyHeading">
+        <div class="section-header-row">
+          <h2 id="historyHeading" class="section-title">
+            <span class="section-icon" aria-hidden="true">
+              <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:1.3rem; height:1.3rem; stroke:currentColor;"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect><line x1="9" y1="12" x2="15" y2="12"></line><line x1="9" y1="16" x2="15" y2="16"></line><line x1="9" y1="8" x2="10" y2="8"></line></svg>
+            </span>
+            Riwayat Deteksi
+          </h2>
+          <div class="history-actions">
+            <button class="btn-sm btn-export" id="exportCsvBtn" type="button">
+              <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:1em; height:1em; margin-right:0.3rem; stroke:currentColor;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>Export CSV
+            </button>
+            <button class="btn-sm btn-clear"  id="clearHistBtn" type="button">
+              <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:1em; height:1em; margin-right:0.3rem; stroke:currentColor;"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg>Hapus Semua
+            </button>
+          </div>
+        </div>
+
+        <div class="history-table-wrap" role="region" aria-label="Tabel riwayat deteksi" tabindex="0">
+          <table class="history-table" id="historyTable" aria-label="Tabel riwayat deteksi ikan tuna">
+            <thead>
+              <tr>
+                <th scope="col">#</th>
+                <th scope="col">Waktu</th>
+                <th scope="col">Panjang</th>
+                <th scope="col">Berat</th>
+                <th scope="col">Kategori</th>
+                <th scope="col">Confidence</th>
+                <th scope="col">Kondisi</th>
+                <th scope="col">Nilai Pasar</th>
+              </tr>
+            </thead>
+            <tbody id="historyBody">
+              <tr class="history-empty">
+                <td colspan="8">Belum ada riwayat deteksi</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ─── ABOUT ─────────────────────────────────────────── -->
+      <section id="about" class="about-section" aria-labelledby="aboutHeading">
+        <h2 id="aboutHeading" class="section-title">
+          <span class="section-icon" aria-hidden="true">
+            <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:1.3rem; height:1.3rem; stroke:currentColor;"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+          </span>
+          Tentang Sistem
+        </h2>
+        <div class="about-grid">
+          <div class="about-card">
+            <div class="about-icon" aria-hidden="true">
+              <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:2.2rem; height:2.2rem; stroke:var(--text-accent);"><path d="M9.5 2A2.5 2.5 0 0 1 12 4.5v15a2.5 2.5 0 0 1-4.96-.44 2.5 2.5 0 0 1 0-3.12 3 3 0 0 1 0-4.88 2.5 2.5 0 0 1 0-3.12A2.5 2.5 0 0 1 9.5 2Z"></path><path d="M14.5 2A2.5 2.5 0 0 0 12 4.5v15a2.5 2.5 0 0 0 4.96-.44 2.5 2.5 0 0 0 0-3.12 3 3 0 0 0 0-4.88 2.5 2.5 0 0 0 0-3.12A2.5 2.5 0 0 0 14.5 2Z"></path></svg>
+            </div>
+            <h3 class="about-card-title">YOLOv8 Detection</h3>
+            <p>Model deteksi objek real-time berbasis deep learning. Dilatih menggunakan 1.826 gambar ikan tuna yang dilabeli secara profesional dari Roboflow.</p>
+          </div>
+          <div class="about-card">
+            <div class="about-icon" aria-hidden="true">
+              <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:2.2rem; height:2.2rem; stroke:var(--text-accent);"><path d="M21.3 8.7a4.95 4.95 0 0 1 0 7l-5.6 5.6a4.95 4.95 0 0 1-7 0L3 15.6a4.95 4.95 0 0 1 0-7L8.7 3a4.95 4.95 0 0 1 7 0L21.3 8.7z"></path><path d="m16 8-3 3"></path><path d="m13 5-3 3"></path><path d="m10 8-3 3"></path><path d="m7 11-3 3"></path></svg>
+            </div>
+            <h3 class="about-card-title">Pengukuran OpenCV</h3>
+            <p>Estimasi panjang dihitung dari dimensi bounding box hasil deteksi. Berat diestimasi menggunakan formula allometrik standar: W = a × L^b (FishBase).</p>
+          </div>
+          <div class="about-card">
+            <div class="about-icon" aria-hidden="true">
+              <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:2.2rem; height:2.2rem; stroke:var(--text-accent);"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+            </div>
+            <h3 class="about-card-title">Flask REST API</h3>
+            <p>Backend Python yang ringan dan efisien. Mendukung upload gambar, inferensi real-time, dan mengembalikan hasil termasuk gambar teranotasi.</p>
+          </div>
+          <div class="about-card">
+            <div class="about-icon" aria-hidden="true">
+              <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:2.2rem; height:2.2rem; stroke:var(--text-accent);"><path d="M22 10v6M2 10l10-5 10 5-10 5z"></path><path d="M6 12v5c0 2 2 3 6 3s6-1 6-3v-5"></path></svg>
+            </div>
+            <h3 class="about-card-title">Proyek Akademik</h3>
+            <p>Dibuat sebagai implementasi mata kuliah <strong>Aplikasi Pengolahan Citra Digital</strong>. Mengimplementasikan pipeline lengkap dari training hingga deployment.</p>
+          </div>
+        </div>
+
+        <div class="pipeline-section">
+          <h3 class="pipeline-title">Pipeline Sistem</h3>
+          <div class="pipeline-steps" role="list">
+            <div class="pipeline-step" role="listitem">
+              <div class="step-num" aria-label="Langkah 1">1</div>
+              <div class="step-icon" aria-hidden="true">
+                <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:1.6rem; height:1.6rem; stroke:var(--text-secondary);"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"></polyline><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"></path></svg>
+              </div>
+              <div class="step-label">Input Gambar</div>
+            </div>
+            <div class="pipeline-arrow" aria-hidden="true">→</div>
+            <div class="pipeline-step" role="listitem">
+              <div class="step-num" aria-label="Langkah 2">2</div>
+              <div class="step-icon" aria-hidden="true">
+                <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:1.6rem; height:1.6rem; stroke:var(--text-secondary);"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+              </div>
+              <div class="step-label">YOLOv8 Deteksi</div>
+            </div>
+            <div class="pipeline-arrow" aria-hidden="true">→</div>
+            <div class="pipeline-step" role="listitem">
+              <div class="step-num" aria-label="Langkah 3">3</div>
+              <div class="step-icon" aria-hidden="true">
+                <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:1.6rem; height:1.6rem; stroke:var(--text-secondary);"><path d="M21.3 8.7a4.95 4.95 0 0 1 0 7l-5.6 5.6a4.95 4.95 0 0 1-7 0L3 15.6a4.95 4.95 0 0 1 0-7L8.7 3a4.95 4.95 0 0 1 7 0L21.3 8.7z"></path><path d="m16 8-3 3"></path><path d="m13 5-3 3"></path><path d="m10 8-3 3"></path><path d="m7 11-3 3"></path></svg>
+              </div>
+              <div class="step-label">Pengukuran</div>
+            </div>
+            <div class="pipeline-arrow" aria-hidden="true">→</div>
+            <div class="pipeline-step" role="listitem">
+              <div class="step-num" aria-label="Langkah 4">4</div>
+              <div class="step-icon" aria-hidden="true">
+                <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:1.6rem; height:1.6rem; stroke:var(--text-secondary);"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
+              </div>
+              <div class="step-label">Klasifikasi</div>
+            </div>
+            <div class="pipeline-arrow" aria-hidden="true">→</div>
+            <div class="pipeline-step" role="listitem">
+              <div class="step-num" aria-label="Langkah 5">5</div>
+              <div class="step-icon" aria-hidden="true">
+                <svg class="svg-icon" viewBox="0 0 24 25" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="width:1.6rem; height:1.6rem; stroke:var(--text-secondary);"><polyline points="20 6 9 17 4 12"></polyline></svg>
+              </div>
+              <div class="step-label">Tampilkan Hasil</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </div><!-- /container -->
+  </main>
+
+  <!-- ─── FOOTER ───────────────────────────────────────────── -->
+  <footer class="site-footer" role="contentinfo">
+    <div class="container">
+      <div class="footer-inner">
+        <div class="footer-brand">
+          <span class="footer-logo">TunaVision AI</span>
+          <span class="footer-tagline">Deteksi Ukuran Ikan Tuna Otomatis</span>
+        </div>
+        <div class="footer-tech">
+          <span class="tech-tag">YOLOv8</span>
+          <span class="tech-tag">OpenCV</span>
+          <span class="tech-tag">Flask</span>
+          <span class="tech-tag">Python</span>
+        </div>
+        <p class="footer-copy">
+          &copy; 2026 — Proyek Aplikasi Pengolahan Citra Digital
+        </p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ─── TOAST NOTIFICATION ───────────────────────────────── -->
+  <div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
